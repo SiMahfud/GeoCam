@@ -63,12 +63,16 @@ body {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  overflow: hidden;
   display: grid;
   place-items: center;
-  font-weight: 800;
-  color: #fff;
-  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.brand-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .brand-title {

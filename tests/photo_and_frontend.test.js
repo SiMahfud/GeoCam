@@ -92,9 +92,20 @@ test('Fase 3 & 5: canvasRenderer Smart Scaling & exifWriter EXIF round-trip', as
     lat: -8.250082,
     lng: 112.487974,
     datetime: '2026-03-02T07:31',
+    utcOffset: 'GMT +07:00',
     altitude: 240,
     compass: 180,
     note: 'Rumah',
+    width: 200,
+    height: 300,
+    make: 'Samsung',
+    model: 'SM-S918B',
+    lensModel: 'Wide 23mm f/1.8',
+    exposureTime: 0.01,
+    fNumber: 1.8,
+    iso: 200,
+    focalLength: 23,
+    focalLengthIn35mm: 24,
   });
 
   const taggedBase64 = taggedDataUrl.split(',')[1];
@@ -103,9 +114,19 @@ test('Fase 3 & 5: canvasRenderer Smart Scaling & exifWriter EXIF round-trip', as
 
   assert.ok(Math.abs(parsedBack.latitude - -8.250082) < 0.0001);
   assert.ok(Math.abs(parsedBack.longitude - 112.487974) < 0.0001);
+  assert.equal(parsedBack.GPSVersionID, '2.2.0.0');
+  assert.equal(parsedBack.GPSMapDatum, 'WGS-84');
+  assert.equal(parsedBack.GPSDateStamp, '2026:03:02');
+  assert.equal(parsedBack.GPSTimeStamp, '0:31:0');
   assert.equal(parsedBack.GPSAltitude, 240);
   assert.equal(parsedBack.GPSImgDirection, 180);
   assert.equal(parsedBack.Software, 'GeoCam');
+  assert.equal(parsedBack.Make, 'Samsung');
+  assert.equal(parsedBack.Model, 'SM-S918B');
+  assert.equal(parsedBack.FNumber, 1.8);
+  assert.equal(parsedBack.ISO, 200);
+  assert.equal(parsedBack.ExifImageWidth, 200);
+  assert.equal(parsedBack.ExifImageHeight, 300);
 });
 
 test('Fase 4 & 5: POST /api/photo/inspect extracts EXIF and auto-rotates oriented JPEG', async (t) => {
@@ -171,4 +192,25 @@ test('Fase 4 & 5: POST /api/photo/inspect extracts EXIF and auto-rotates oriente
   assert.equal(body.exif.dateTimeOriginal, '2026-03-02T07:31');
   assert.ok(Math.abs(body.exif.lat - -8.250082) < 0.001);
   assert.ok(Math.abs(body.exif.lng - 112.487974) < 0.001);
+
+  // Verify PWA manifest, service worker, and SVG/PNG icons are publicly served
+  const manifestRes = await fetch(`${baseUrl}/manifest.webmanifest`);
+  assert.equal(manifestRes.status, 200);
+  const manifest = await manifestRes.json();
+  assert.equal(manifest.short_name, 'GeoCam');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 4);
+
+  for (const assetPath of [
+    '/sw.js',
+    '/icons/icon.svg',
+    '/icons/icon-maskable.svg',
+    '/icons/icon-192.png',
+    '/icons/icon-512.png',
+    '/icons/icon-maskable-512.png',
+    '/icons/apple-touch-icon.png',
+  ]) {
+    const assetRes = await fetch(`${baseUrl}${assetPath}`);
+    assert.equal(assetRes.status, 200, `${assetPath} should return 200`);
+  }
 });

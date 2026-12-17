@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGradM" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#172554" />
+    </linearGradient>
+    <linearGradient id="frameGradM" x1="120" y1="140" x2="392" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id="pinGradM" x1="256" y1="186" x2="256" y2="338" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed safe background for adaptive/maskable icons -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#bgGradM)" />
+  <circle cx="256" cy="256" r="144" stroke="rgba(56,189,248,0.18)" stroke-width="3" stroke-dasharray="9 11" />
+
+  <!-- Centered Camera + GPS Pin within 66% safe zone -->
+  <path
+    d="M150 180h38l14-20c4-5 10-8 17-8h74c7 0 13 3 17 8l14 20h38c20 0 36 16 36 36v114c0 20-16 36-36 36H150c-20 0-36-16-36-36V216c0-20 16-36 36-36Z"
+    fill="rgba(15,23,42,0.9)"
+    stroke="url(#frameGradM)"
+    stroke-width="11"
+    stroke-linejoin="round"
+  />
+  <circle cx="354" cy="212" r="8.5" fill="#38bdf8" />
+  <circle cx="256" cy="272" r="76" fill="#0b1120" stroke="url(#frameGradM)" stroke-width="10" />
+  <path
+    d="M256 214c-25 0-45 19-45 44 0 32 37 69 41 73a6 6 0 0 0 8 0c4-4 41-41 41-73 0-25-20-44-45-44Z"
+    fill="url(#pinGradM)"
+  />
+  <circle cx="256" cy="257" r="17" fill="#0b1120" />
+  <circle cx="256" cy="257" r="7" fill="#f8fafc" />
+</svg>

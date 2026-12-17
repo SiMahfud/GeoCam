@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#172554" />
+    </linearGradient>
+    <linearGradient id="frameGrad" x1="88" y1="112" x2="424" y2="408" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id="pinGrad" x1="256" y1="146" x2="256" y2="352" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded App Icon Base -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" />
+  <rect x="16" y="16" width="480" height="480" rx="112" stroke="rgba(148,163,184,0.22)" stroke-width="4" />
+  <circle cx="256" cy="248" r="210" fill="url(#glow)" />
+
+  <!-- Subtle Coordinate Grid Ring -->
+  <circle cx="256" cy="256" r="176" stroke="rgba(56,189,248,0.16)" stroke-width="3" stroke-dasharray="10 12" />
+  <line x1="76" y1="256" x2="112" y2="256" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity="0.55" />
+  <line x1="400" y1="256" x2="436" y2="256" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity="0.55" />
+
+  <!-- Camera Body Silhouette -->
+  <path
+    d="M126 156h50l18-26c5-7 13-11 22-11h80c9 0 17 4 22 11l18 26h50c26 0 46 20 46 46v146c0 26-20 46-46 46H126c-26 0-46-20-46-46V202c0-26 20-46 46-46Z"
+    fill="rgba(15,23,42,0.88)"
+    stroke="url(#frameGrad)"
+    stroke-width="14"
+    stroke-linejoin="round"
+  />
+
+  <!-- Camera Shutter / Flash Dot -->
+  <circle cx="376" cy="198" r="11" fill="#38bdf8" />
+
+  <!-- Lens Outer Ring -->
+  <circle cx="256" cy="272" r="98" fill="#0b1120" stroke="url(#frameGrad)" stroke-width="12" />
+  <circle cx="256" cy="272" r="78" stroke="rgba(125,211,252,0.28)" stroke-width="3" />
+
+  <!-- GPS Location Pin inside Lens -->
+  <path
+    d="M256 196c-32 0-58 25-58 57 0 41 48 89 53 94a7 7 0 0 0 10 0c5-5 53-53 53-94 0-32-26-57-58-57Z"
+    fill="url(#pinGrad)"
+  />
+  <circle cx="256" cy="252" r="22" fill="#0b1120" />
+  <circle cx="256" cy="252" r="9" fill="#f8fafc" />
+</svg>

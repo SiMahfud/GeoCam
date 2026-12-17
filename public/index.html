@@ -4,13 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GeoCam — Photo Geotagging & EXIF Studio</title>
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GeoCam" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
   <!-- Header -->
   <header class="app-header">
     <div class="brand">
-      <div class="brand-icon">G</div>
+      <div class="brand-icon">
+        <img src="/icons/icon.svg" alt="GeoCam" width="34" height="34" />
+      </div>
       <div>
         <div class="brand-title">GeoCam</div>
         <div class="brand-sub">Hi-Res Geotag Overlay & EXIF Studio</div>
@@ -18,6 +28,7 @@
     </div>
     <div class="header-actions">
       <span id="batchStatusPill" class="status-pill hidden">Batch: 0 foto</span>
+      <button id="installAppBtn" class="btn btn-sm btn-primary hidden" type="button">Install App</button>
       <button id="logoutBtn" class="btn btn-sm hidden" type="button">Keluar</button>
     </div>
   </header>

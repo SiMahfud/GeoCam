@@ -52,6 +52,7 @@
     loginForm: document.getElementById('loginForm'),
     pinInput: document.getElementById('pinInput'),
     loginError: document.getElementById('loginError'),
+    installAppBtn: document.getElementById('installAppBtn'),
     logoutBtn: document.getElementById('logoutBtn'),
     savePresetModal: document.getElementById('savePresetModal'),
     savePresetForm: document.getElementById('savePresetForm'),
@@ -608,13 +609,25 @@
 
     const quality = Math.min(0.99, Math.max(0.5, Number(state.jpegQuality) || 0.92));
     const rawJpeg = exportCanvas.toDataURL('image/jpeg', quality);
+    const srcExif = item.exif || {};
     const finalJpeg = window.GeoCamExifWriter.injectExif(rawJpeg, {
       lat: state.lat,
       lng: state.lng,
       datetime: effectiveDatetime,
+      utcOffset: state.utcOffset,
       altitude: state.elevation,
       compass: state.compass,
       note: state.note,
+      width: info.width,
+      height: info.height,
+      make: srcExif.make,
+      model: srcExif.model,
+      lensModel: srcExif.lensModel,
+      exposureTime: srcExif.exposureTime,
+      fNumber: srcExif.fNumber,
+      iso: srcExif.iso,
+      focalLength: srcExif.focalLength,
+      focalLengthIn35mm: srcExif.focalLengthIn35mm,
     });
 
     const blob = window.GeoCamExifWriter.dataUrlToBlob(finalJpeg);
@@ -974,9 +987,45 @@
     });
   }
 
+  function initPwaSupport() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (el.installAppBtn) {
+        el.installAppBtn.classList.remove('hidden');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      if (el.installAppBtn) {
+        el.installAppBtn.classList.add('hidden');
+      }
+      showToast('GeoCam berhasil diinstal sebagai aplikasi.');
+    });
+
+    if (el.installAppBtn) {
+      el.installAppBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        el.installAppBtn.classList.add('hidden');
+      });
+    }
+  }
+
   async function bootstrap() {
     syncFormFromState();
     bindEvents();
+    initPwaSupport();
     try {
       const res = await fetch('/api/auth/status', { credentials: 'same-origin' });
       const data = await res.json();

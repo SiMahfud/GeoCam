@@ -113,6 +113,23 @@ router.post('/inspect', upload.single('photo'), async (req, res) => {
       exifData.DateTimeOriginal || exifData.CreateDate || exifData.ModifyDate
     );
 
+    const exposureTime = typeof exifData.ExposureTime === 'number' && Number.isFinite(exifData.ExposureTime) && exifData.ExposureTime > 0
+      ? exifData.ExposureTime
+      : null;
+    const fNumber = typeof exifData.FNumber === 'number' && Number.isFinite(exifData.FNumber) && exifData.FNumber > 0
+      ? exifData.FNumber
+      : null;
+    const isoRaw = exifData.ISO ?? exifData.ISOSpeedRatings;
+    const iso = typeof isoRaw === 'number' && Number.isFinite(isoRaw) && isoRaw > 0
+      ? Math.round(isoRaw)
+      : null;
+    const focalLength = typeof exifData.FocalLength === 'number' && Number.isFinite(exifData.FocalLength) && exifData.FocalLength > 0
+      ? Number(exifData.FocalLength.toFixed(2))
+      : null;
+    const focalLengthIn35mm = typeof exifData.FocalLengthIn35mmFormat === 'number' && Number.isFinite(exifData.FocalLengthIn35mmFormat) && exifData.FocalLengthIn35mmFormat > 0
+      ? Math.round(exifData.FocalLengthIn35mmFormat)
+      : null;
+
     return res.json({
       filename: originalname,
       format: meta.format || null,
@@ -130,6 +147,12 @@ router.post('/inspect', upload.single('photo'), async (req, res) => {
         dateTimeOriginal,
         make: exifData.Make || null,
         model: exifData.Model || null,
+        lensModel: exifData.LensModel || null,
+        exposureTime,
+        fNumber,
+        iso,
+        focalLength,
+        focalLengthIn35mm,
       },
     });
   } catch (err) {
