@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GeoCam — Photo Geotagging & EXIF Studio</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">G</div>
+      <div>
+        <div class="brand-title">GeoCam</div>
+        <div class="brand-sub">Hi-Res Geotag Overlay & EXIF Studio</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="batchStatusPill" class="status-pill hidden">Batch: 0 foto</span>
+      <button id="logoutBtn" class="btn btn-sm hidden" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <!-- Main Responsive Workspace -->
+  <main class="workspace">
+    <!-- Left Panel: Drag & Drop + Live Hi-Res Canvas Preview -->
+    <section id="previewPanel" class="preview-panel">
+      <div class="preview-header">
+        <div>
+          <strong>Live Preview</strong>
+          <div id="previewMeta" class="preview-meta">Belum ada foto dipilih</div>
+        </div>
+        <button id="mobileCollapseBtn" class="btn btn-sm mobile-collapse-btn" type="button">Ciutkan Preview</button>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <div id="dropzoneEmpty" class="dropzone-empty">
+          <div class="dropzone-empty-icon">📷</div>
+          <h3>Seret & Lepas Foto di Sini</h3>
+          <p>Mendukung JPG, PNG, WebP, dan iPhone HEIC. Bisa pilih banyak foto sekaligus untuk Mode Batch.</p>
+          <button id="emptyPickBtn" class="btn btn-primary" type="button">Pilih Foto</button>
+        </div>
+        <canvas id="previewCanvas" class="hidden"></canvas>
+      </div>
+
+      <!-- Batch Queue Strip -->
+      <div id="batchStrip" class="batch-strip hidden"></div>
+
+      <!-- Desktop Action Buttons -->
+      <div class="preview-actions">
+        <div class="preview-actions-group">
+          <button id="savePresetQuickBtn" class="btn" type="button">Simpan Preset</button>
+          <button id="resetBtn" class="btn" type="button">Reset</button>
+        </div>
+        <div class="preview-actions-group">
+          <button id="downloadBatchBtn" class="btn btn-primary hidden" type="button" disabled>Download Semua (Batch)</button>
+          <button id="downloadBtn" class="btn btn-success" type="button" disabled>Download JPG + EXIF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: 4 Navigation Tabs -->
+    <aside class="controls-panel">
+      <nav class="tabs-nav" role="tablist">
+        <button class="tab-btn active" data-tab="photo" type="button">1. Foto & Preset</button>
+        <button class="tab-btn" data-tab="location" type="button">2. Lokasi & Peta</button>
+        <button class="tab-btn" data-tab="time" type="button">3. Waktu & Sensor</button>
+        <button class="tab-btn" data-tab="style" type="button">4. Tampilan & Note</button>
+      </nav>
+
+      <!-- TAB 1: Foto & Preset -->
+      <div id="tab-photo" class="tab-content">
+        <div class="section-card">
+          <h4 class="section-title">Input Foto (Tunggal / Batch)</h4>
+          <input id="photoFileInput" type="file" accept="image/*,.heic,.heif" multiple class="hidden" />
+          <input id="cameraFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <div class="form-grid">
+            <button id="pickPhotoBtn" class="btn btn-primary" type="button">Pilih File / Galeri</button>
+            <button id="captureCameraBtn" class="btn" type="button">Ambil dari Kamera HP</button>
+          </div>
+          <div id="exifInspectBadge" class="preview-meta">EXIF asli foto akan otomatis diekstrak saat foto dipilih.</div>
+        </div>
+
+        <div class="section-card">
+          <h4 class="section-title">Preset Lokasi Tersimpan</h4>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="presetSelect">Pilih Cepat Preset</label>
+              <select id="presetSelect">
+                <option value="">-- Pilih preset tersimpan --</option>
+              </select>
+            </div>
+            <button id="openSavePresetBtn" class="btn btn-primary" type="button">Simpan Lokasi Ini ke Preset</button>
+            <button id="refreshPresetsBtn" class="btn" type="button">Muat Ulang Preset</button>
+          </div>
+          <div id="presetsList" class="list-stack"></div>
+        </div>
+
+        <div class="section-card">
+          <h4 class="section-title">Riwayat Render Terakhir</h4>
+          <div id="historyList" class="list-stack">
+            <div class="preview-meta">Belum ada riwayat render.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Lokasi & Peta -->
+      <div id="tab-location" class="tab-content hidden">
+        <div class="section-card">
+          <h4 class="section-title">Koordinat & GPS</h4>
+          <div class="form-group">
+            <label for="quickCoordsInput">Tempel Cepat (format Google Maps: <code>-8.250082, 112.487974</code>)</label>
+            <input id="quickCoordsInput" type="text" placeholder="-8.250082, 112.487974" />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="latInput">Latitude</label>
+              <input id="latInput" type="number" step="0.000001" placeholder="-8.250082" />
+            </div>
+            <div class="form-group">
+              <label for="lngInput">Longitude</label>
+              <input id="lngInput" type="number" step="0.000001" placeholder="112.487974" />
+            </div>
+            <button id="gpsBtn" class="btn" type="button">Ambil Lokasi Saya (GPS)</button>
+            <button id="reverseGeocodeBtn" class="btn btn-primary" type="button">Ambil Alamat Otomatis</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h4 class="section-title">Map Picker & Peta Mini</h4>
+          <div class="form-group">
+            <label for="placeSearchInput">Cari Lokasi (Places Autocomplete)</label>
+            <input id="placeSearchInput" type="text" placeholder="Ketik nama tempat atau alamat..." />
+          </div>
+          <div id="mapPickerContainer" class="map-picker-box"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="mapTypeSelect">Jenis Peta Mini</label>
+              <select id="mapTypeSelect">
+                <option value="hybrid">Hybrid (Satelit + Label)</option>
+                <option value="satellite">Satellite</option>
+                <option value="roadmap">Roadmap</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mapZoomInput">Zoom Peta Mini (<span id="mapZoomVal">17</span>)</label>
+              <input id="mapZoomInput" type="range" min="14" max="20" step="1" value="17" />
+            </div>
+          </div>
+          <button id="reloadStaticMapBtn" class="btn btn-sm" type="button">Muat Ulang Gambar Peta Mini</button>
+        </div>
+
+        <div class="section-card">
+          <h4 class="section-title">Detail Alamat (Edit Manual)</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="titleInput">Judul Wilayah</label>
+              <input id="titleInput" type="text" placeholder="Sumbermanjing Kulon, Jawa Timur, Indonesia" />
+            </div>
+            <div class="form-group">
+              <label for="countryCodeInput">Kode Negara (Bendera)</label>
+              <input id="countryCodeInput" type="text" maxlength="2" placeholder="ID" />
+            </div>
+            <div class="form-group full">
+              <label for="fullAddressInput">Alamat Lengkap</label>
+              <textarea id="fullAddressInput" placeholder="Jl. Raya ..., Kabupaten Malang, Jawa Timur"></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="plusCodeInput">Plus Code</label>
+              <input id="plusCodeInput" type="text" placeholder="QFXQ+X5 Sumbermanjing Kulon" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Waktu & Sensor -->
+      <div id="tab-time" class="tab-content hidden">
+        <div class="section-card">
+          <h4 class="section-title">Tanggal, Jam, & Zona Waktu</h4>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="datetimeInput">Tanggal & Waktu Foto</label>
+              <input id="datetimeInput" type="datetime-local" />
+            </div>
+            <div class="form-group">
+              <label for="timeFormatSelect">Format Jam</label>
+              <select id="timeFormatSelect">
+                <option value="12h">12 Jam (07:31 AM)</option>
+                <option value="24h">24 Jam (07:31)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="utcOffsetInput">Zona Waktu</label>
+              <input id="utcOffsetInput" type="text" placeholder="GMT +07:00" />
+            </div>
+          </div>
+        </div>
+
+        <div id="batchConfigCard" class="section-card hidden">
+          <h4 class="section-title">Pengaturan Waktu Batch</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="batchTimeModeSelect">Mode Waktu Batch</label>
+              <select id="batchTimeModeSelect">
+                <option value="uniform">Seragam untuk semua foto</option>
+                <option value="increment">Tambah selisih otomatis per foto</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="batchStepMinutesInput">Selisih per Foto (menit)</label>
+              <input id="batchStepMinutesInput" type="number" min="1" max="1440" value="2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h4 class="section-title">Cuaca Historis & Sensor (Open-Meteo)</h4>
+          <button id="fetchWeatherBtn" class="btn btn-primary" type="button">Ambil Cuaca & Elevasi Otomatis</button>
+          <div id="weatherSourceNote" class="preview-meta">Otomatis memakai Forecast API (terkini) atau Archive API (tanggal lampau).</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="temperatureInput">Suhu (°C)</label>
+              <input id="temperatureInput" type="number" step="0.1" placeholder="28" />
+            </div>
+            <div class="form-group">
+              <label for="humidityInput">Kelembapan (%)</label>
+              <input id="humidityInput" type="number" step="1" placeholder="78" />
+            </div>
+            <div class="form-group">
+              <label for="windSpeedInput">Angin (km/h)</label>
+              <input id="windSpeedInput" type="number" step="0.1" placeholder="11" />
+            </div>
+            <div class="form-group">
+              <label for="elevationInput">Ketinggian / Altitude (m)</label>
+              <input id="elevationInput" type="number" step="1" placeholder="240" />
+            </div>
+            <div class="form-group full">
+              <label for="compassInput">Arah Kompas (0°–360°)</label>
+              <input id="compassInput" type="number" min="0" max="360" step="1" placeholder="180" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Tampilan & Note -->
+      <div id="tab-style" class="tab-content hidden">
+        <div class="section-card">
+          <h4 class="section-title">Catatan & Badge</h4>
+          <div class="form-group">
+            <label for="noteInput">Teks Note</label>
+            <input id="noteInput" type="text" placeholder="Contoh: Rumah / Survey Lapangan" />
+          </div>
+          <div class="form-group">
+            <label for="badgeTextInput">Teks Badge Pojok Kanan Atas</label>
+            <input id="badgeTextInput" type="text" placeholder="GeoCam" />
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h4 class="section-title">Visibilitas Komponen Kartu</h4>
+          <div class="toggles-grid">
+            <label class="toggle-item"><span>Peta Mini</span><input id="showMinimapToggle" type="checkbox" checked /></label>
+            <label class="toggle-item"><span>Cuaca</span><input id="showWeatherToggle" type="checkbox" checked /></label>
+            <label class="toggle-item"><span>Kompas</span><input id="showCompassToggle" type="checkbox" checked /></label>
+            <label class="toggle-item"><span>Elevasi</span><input id="showElevationToggle" type="checkbox" checked /></label>
+            <label class="toggle-item"><span>Badge</span><input id="showBadgeToggle" type="checkbox" checked /></label>
+            <label class="toggle-item"><span>Baris Note</span><input id="showNoteToggle" type="checkbox" checked /></label>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h4 class="section-title">Skala & Kualitas Export</h4>
+          <div class="form-group">
+            <label for="cardScaleInput">Skala Ukuran Kartu (<span id="cardScaleVal">1.00x</span>)</label>
+            <input id="cardScaleInput" type="range" min="0.7" max="1.3" step="0.05" value="1.0" />
+          </div>
+          <div class="form-group">
+            <label for="jpegQualityInput">Kualitas JPEG (<span id="jpegQualityVal">0.92</span>)</label>
+            <input id="jpegQualityInput" type="range" min="0.75" max="0.98" step="0.01" value="0.92" />
+          </div>
+          <button id="saveSettingsBtn" class="btn btn-primary" type="button">Simpan Pengaturan Default</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Floating Bottom Action Bar -->
+  <div class="mobile-action-bar">
+    <button id="mobileSavePresetBtn" class="btn" type="button">Simpan Preset</button>
+    <button id="mobileDownloadBtn" class="btn btn-success" type="button" disabled>Download Foto</button>
+  </div>
+
+  <!-- PIN Login Modal -->
+  <div id="loginModal" class="modal-backdrop hidden">
+    <form id="loginForm" class="modal-card">
+      <h2>Masuk ke GeoCam</h2>
+      <p>Masukkan PIN pribadi untuk mengakses layanan peta, geocoding, dan preset tersimpan.</p>
+      <div class="form-group">
+        <label for="pinInput">PIN Akses</label>
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN..." required />
+      </div>
+      <div id="loginError" class="error-text"></div>
+      <button class="btn btn-primary" type="submit">Buka GeoCam</button>
+    </form>
+  </div>
+
+  <!-- Save Preset Modal -->
+  <div id="savePresetModal" class="modal-backdrop hidden">
+    <form id="savePresetForm" class="modal-card">
+      <h2>Simpan Preset Lokasi</h2>
+      <p>Simpan koordinat, alamat, dan catatan ini agar mudah dipanggil kembali.</p>
+      <div class="form-group">
+        <label for="presetNameInput">Nama Preset</label>
+        <input id="presetNameInput" type="text" placeholder="Misal: Rumah / Kantor" required />
+      </div>
+      <div class="preview-actions-group">
+        <button id="cancelPresetModalBtn" class="btn" type="button">Batal</button>
+        <button class="btn btn-primary" type="submit">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/vendor/piexif.js"></script>
+  <script src="/js/canvasRenderer.js"></script>
+  <script src="/js/exifWriter.js"></script>
+  <script src="/js/mapPicker.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules/
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+cache/maps/*.png
+cache/maps/*.jpg
+!cache/maps/.gitkeep
+!data/.gitkeep
+*.log
