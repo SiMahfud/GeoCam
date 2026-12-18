@@ -6,14 +6,20 @@ const router = express.Router();
 const ALLOWED_MAP_TYPES = new Set(['satellite', 'hybrid', 'roadmap']);
 
 // -------------------- SETTINGS --------------------
-router.get('/settings', (req, res) => {
-  const db = getDb();
-  const rows = db.prepare('SELECT key, value FROM app_settings').all();
+function readPublicSettings(db) {
+  const rows = db
+    .prepare("SELECT key, value FROM app_settings WHERE key NOT LIKE 'internal_%'")
+    .all();
   const settings = {};
   for (const row of rows) {
     settings[row.key] = row.value;
   }
-  return res.json({ settings });
+  return settings;
+}
+
+router.get('/settings', (req, res) => {
+  const db = getDb();
+  return res.json({ settings: readPublicSettings(db) });
 });
 
 router.put('/settings', (req, res) => {
@@ -31,7 +37,13 @@ router.put('/settings', (req, res) => {
   );
   const transaction = db.transaction((entries) => {
     for (const [k, v] of entries) {
-      if (typeof k === 'string' && k.trim().length > 0 && v !== undefined && v !== null) {
+      if (
+        typeof k === 'string' &&
+        k.trim().length > 0 &&
+        !k.trim().startsWith('internal_') &&
+        v !== undefined &&
+        v !== null
+      ) {
         upsert.run(k.trim(), String(v));
       }
     }
@@ -39,12 +51,7 @@ router.put('/settings', (req, res) => {
 
   transaction(Object.entries(updates));
 
-  const rows = db.prepare('SELECT key, value FROM app_settings').all();
-  const settings = {};
-  for (const row of rows) {
-    settings[row.key] = row.value;
-  }
-  return res.json({ settings });
+  return res.json({ settings: readPublicSettings(db) });
 });
 
 // -------------------- PRESETS --------------------

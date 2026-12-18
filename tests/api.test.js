@@ -1,6 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
 
 process.env.APP_PIN = '654321';
 process.env.SESSION_SECRET = 'test_secret_key_for_geocam';
@@ -27,13 +30,13 @@ test('Fase 1: Database schema, PIN auth, settings, presets, and history endpoint
     closeDatabase();
   });
 
-  // Verify 4 SQLite tables exist
+  // Verify 5 SQLite tables exist
   const db = getDb();
   const tables = db
     .prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
     .all()
     .map((r) => r.name);
-  for (const expected of ['presets', 'location_cache', 'render_history', 'app_settings']) {
+  for (const expected of ['presets', 'location_cache', 'render_history', 'app_settings', 'auth_sessions']) {
     assert.ok(tables.includes(expected), `Missing table ${expected}`);
   }
 
@@ -144,4 +147,71 @@ test('Fase 1: Database schema, PIN auth, settings, presets, and history endpoint
   assert.equal(indexRes.status, 200);
   const piexifRes = await fetch(`${baseUrl}/vendor/piexif.js`);
   assert.equal(piexifRes.status, 200);
+});
+
+test('Persistent PIN session survives server restart and supports logout revocation', async (t) => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'geocam-auth-'));
+  const dbPath = path.join(tmpDir, 'geotag.db');
+  const prevSecret = process.env.SESSION_SECRET;
+  delete process.env.SESSION_SECRET;
+
+  let activeServer = null;
+  t.after(() => {
+    if (activeServer) activeServer.close();
+    closeDatabase();
+    if (prevSecret !== undefined) process.env.SESSION_SECRET = prevSecret;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  // Boot #1: login and receive persistent 365-day cookie
+  const app1 = createApp({ dbPath });
+  activeServer = http.createServer(app1);
+  await new Promise((resolve) => activeServer.listen(0, '127.0.0.1', resolve));
+  const url1 = `http://127.0.0.1:${activeServer.address().port}`;
+
+  const loginRes = await fetch(`${url1}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pin: '654321' }),
+  });
+  assert.equal(loginRes.status, 200);
+  const setCookie = loginRes.headers.get('set-cookie');
+  assert.ok(setCookie.includes('Max-Age=31536000'), `Expected 365-day Max-Age in: ${setCookie}`);
+  const cookieHeader = setCookie.split(';')[0];
+
+  // Simulate full server restart (close server & DB, reopen on same SQLite file)
+  await new Promise((resolve) => activeServer.close(resolve));
+  closeDatabase();
+
+  const app2 = createApp({ dbPath });
+  activeServer = http.createServer(app2);
+  await new Promise((resolve) => activeServer.listen(0, '127.0.0.1', resolve));
+  const url2 = `http://127.0.0.1:${activeServer.address().port}`;
+
+  // Cookie remains authenticated after restart & internal_session_secret is hidden from /api/settings
+  const statusRes = await fetch(`${url2}/api/auth/status`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(statusRes.status, 200);
+  const statusBody = await statusRes.json();
+  assert.equal(statusBody.authenticated, true);
+
+  const settingsRes = await fetch(`${url2}/api/settings`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(settingsRes.status, 200);
+  const { settings } = await settingsRes.json();
+  assert.equal(settings.internal_session_secret, undefined);
+
+  // Logout revokes session in SQLite so the same cookie is rejected afterward
+  const logoutRes = await fetch(`${url2}/api/auth/logout`, {
+    method: 'POST',
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal(logoutRes.status, 200);
+
+  const afterLogoutStatus = await fetch(`${url2}/api/auth/status`, {
+    headers: { Cookie: cookieHeader },
+  });
+  assert.equal((await afterLogoutStatus.json()).authenticated, false);
 });

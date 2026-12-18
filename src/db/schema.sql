@@ -44,6 +44,14 @@ CREATE TABLE IF NOT EXISTS app_settings (
     value TEXT NOT NULL
 );
 
+-- 5. Sesi autentikasi persisten (tahan restart server)
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    token_hash TEXT PRIMARY KEY,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL
+);
+
 INSERT OR IGNORE INTO app_settings (key, value) VALUES
     ('badge_text', 'GeoCam'),
     ('time_format', '12h'),
